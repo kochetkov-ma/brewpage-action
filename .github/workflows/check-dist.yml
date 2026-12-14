@@ -24,20 +24,36 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6.0.3
+        with:
+          fetch-depth: 2
+
+      - name: Check guide-only changes
+        id: scope
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] &&
+             scope=$(git show HEAD^1:scripts/check-guide-only.sh 2>/dev/null); then
+            bash -s -- AGENTS.md CLAUDE.md <<< "$scope"
+          else
+            echo 'guides_only=false'
+          fi >> "$GITHUB_OUTPUT"
 
       - name: Set up Node.js
+        if: steps.scope.outputs.guides_only != 'true'
         uses: actions/setup-node@v6.4.0
         with:
           node-version: '24.19.0'
           cache: npm
 
       - name: Install dependencies
+        if: steps.scope.outputs.guides_only != 'true'
         run: npm ci
 
       - name: Rebuild bundle
+        if: steps.scope.outputs.guides_only != 'true'
         run: npm run build
 
       - name: Compare committed dist/ with rebuild
+        if: steps.scope.outputs.guides_only != 'true'
         id: diff
         run: |
           set -euo pipefail
