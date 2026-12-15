@@ -13,8 +13,8 @@ YAML syntax, metadata, lint, test, build, check-dist sync.
 
 | # | Check | Command | Pass |
 |---|-------|---------|------|
-| 1 | YAML syntax | npx --yes js-yaml action.yml > /dev/null | Parses cleanly |
-| 2 | Metadata | grep -E "^(name\|description\|runs):" | All 3 keys present |
+| 1 | YAML syntax | `npx --no-install js-yaml action.yml > /dev/null` | Parses cleanly |
+| 2 | Metadata | Check each of `name`, `description`, and `runs` at the top level of `action.yml` | All 3 keys present |
 | 3 | Lint | npm run lint | No ESLint errors |
 | 4 | Test | npm test | All TS tests pass |
 | 5 | Build | npm run build | dist/index.js created |
