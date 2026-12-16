@@ -17,14 +17,14 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 **Entry:** `main: dist/index.js` (committed bundle). Source in `src/`.
 **Runtime dep:** `@actions/core` ONLY. HTTP via native `fetch`/`FormData`/`Blob` (node24). No axios/node-fetch/got.
 **Contract:** `kochetkov-ma/brewpage-openapi` SPEC = single source of truth. !=guess REST shape -> read SPEC.
-**State:** action.yml currently composite/CLI (`npx brewpage`, v0, BLOCKED). Target = TS action calling REST directly. Confirm direction before rewriting composite -> TS.
+**Current implementation:** `action.yml` runs the committed Node 24 bundle. The action calls BrewPage REST directly without an external CLI.
 
 ## BrewPage REST contract
 
 | Op | Endpoint | Notes |
 |----|----------|-------|
-| HTML/markdown | `POST /api/html`, `PUT` to update | `?ns=`, `?ttl=` (1..30d), `?format=html\|markdown`, `?tags=` |
-| File | `POST /api/files`, `PUT` to update | binary upload |
+| HTML/markdown | `POST /api/html`, `PUT` to update | `?ns=`, `?ttl=` (action input accepts 1–90 days, server clamps by account), `?format=html\|markdown`, `?tags=` |
+| File | `POST /api/files` | Immutable binary upload. The action creates a new file even if it resolved a target ID. |
 | Site | `POST /api/sites`, `PUT /api/sites/{ns}/{id}` | multi-file (FormData), e.g. Playwright report dir |
 | Owner token | `GET /api/owner-token` | |
 
@@ -70,7 +70,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 
 | Task | Command |
 |------|---------|
-| Build bundle | `ncc build src/index.ts -o dist --source-map` (or rollup) |
+| Build bundle | `npm run build` (Rollup) |
 | Test | `npm test` |
 | Lint/typecheck | `npm run lint` / `tsc --noEmit` |
 | Validate action.yml | `npx --yes js-yaml action.yml > /dev/null` |
