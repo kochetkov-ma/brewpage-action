@@ -88,7 +88,7 @@ Follow-up (different repo): record this decision in `brewpage-openapi/ECOSYSTEM-
 ## 5. Release / MKT flow
 
 TAG-BASED (no release-please, no release PR). Flow:
-- Bump VER in `package.json`. Create annotated tag: `git tag -a vX.Y.Z -m "..."` → `git push origin main && git push origin vX.Y.Z`. Unprefixed semver `vX.Y.Z` (e.g. `v1.0.0`). One pkg per REPO → no tag prefix → keeps `@v1` major ref clean for Actions MKT.
+- Bump VER in `package.json`. Create annotated tag `vX.Y.Z` (e.g. `v1.0.0`): `git tag -a vX.Y.Z -m "..."` → `git push origin main && git push origin vX.Y.Z`. This one-package REPO uses repository-wide tags and keeps `@v1` as the stable MKT ref.
 - Tag push fires `release.yml` → checkout, `npm ci`, lint, test, build, verify committed `dist/` == fresh rebuild (FAILS on drift), creates GitHub Release (`softprops/action-gh-release`), force-moves major tag `v1` to released commit so `@v1` consumers auto-update.
 - Mirrors (`mirrors.yml`: GitFlic, SourceCraft, GitVerse) run on main/tag push AND after `Release` completes (`workflow_run`): the `v1` move uses `GITHUB_TOKEN`, which triggers no push run, so without it mirrors keep the old `v1`. Verify with `git ls-remote <mirror> refs/tags/v1`.
 - ACT listed on MKT since `v1.1.2`. MKT publication of a REL = manual owner step in the Release UI, NOT done by `release.yml` → after each REL check the listing shows the new tag.
@@ -120,7 +120,7 @@ When inputs/outputs change, update ALL THREE in same change:
 
 **User-Agent.** Every request to brewpage.app sends User-Agent `<client>/<version>` (`USER_AGENT` in `src/api.ts`, version from `package.json`).
 
-**Commit `dist/`.** The node24 ACT runs the committed bundle, not source. Every change to `src/` → `npm run build` → commit `dist/`. `check-dist.yml` CI rebuilds and fails on `git diff --exit-code dist/` drift, so a stale bundle never ships.
+**Commit `dist/`.** The node24 ACT runs the committed bundle. After a `src/` change, run `npm run build` and commit `dist/` with the source. Rebuild and require empty `git status --porcelain -- dist/` output to catch changed and new bundle files, as in `check-dist.yml`.
 
 License: MIT (`LICENSE`).
 
@@ -133,8 +133,8 @@ npm ci && npm run all
 # Rebuild the committed bundle after any src/ change:
 npm run build
 
-# check-dist: fail if committed dist/ drifts from a fresh rebuild (CI mirror):
-npm run build && git diff --exit-code dist/
+# check-dist: fail on changed or new bundle files after a fresh rebuild:
+npm run build && test -z "$(git status --porcelain -- dist/)"
 
 # Validate action.yml is well-formed YAML (CI does this):
 npx --yes js-yaml action.yml > /dev/null
