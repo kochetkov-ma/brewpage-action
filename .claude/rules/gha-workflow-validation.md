@@ -18,9 +18,9 @@ YAML syntax, metadata, lint, test, build, check-dist sync.
 | 3 | Lint | npm run lint | No ESLint errors |
 | 4 | Test | npm test | All TS tests pass |
 | 5 | Build | npm run build | dist/index.js created |
-| 6 | check-dist | git diff --exit-code dist/ | dist/ synced with src/ |
+| 6 | check-dist | `git status --porcelain -- dist/` after the rebuild | Empty output, including no new bundle files |
 
-CI + check-dist run on: pull_request + workflow_dispatch only (NO push trigger, so a tag push fires only release.yml -> no double runs).
+CI and check-dist run on `pull_request` and `workflow_dispatch`. CI can stop after scope selection for PRs that change only `AGENTS.md` and `CLAUDE.md`. A tag push runs `release.yml` without a duplicate CI or check-dist run.
 
 ## Release Checks
 

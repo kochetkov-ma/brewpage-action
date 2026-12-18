@@ -74,7 +74,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 | Test | `npm test` |
 | Lint/typecheck | `npm run lint` / `tsc --noEmit` |
 | Validate action.yml | `npx --yes js-yaml action.yml > /dev/null` |
-| check-dist | rebuild, `git diff --exit-code dist/` -> fail if `dist/` drifts from `src/` |
+| check-dist | `npm run build && test -z "$(git status --porcelain -- dist/)"` catches changed and new bundle files |
 
 > dist must ALWAYS stay in sync with src. After any `src/` change: rebuild + commit `dist/`. CI check-dist enforces this.
 
@@ -103,7 +103,7 @@ Inputs/outputs change -> update ALL THREE in same change:
 
 - [ ] `tsc --noEmit` clean, lint passes
 - [ ] jest tests pass; cover all kinds + setSecret-before-output ordering
-- [ ] `dist/` rebuilt + committed; check-dist `git diff --exit-code dist/` clean
+- [ ] `dist/` rebuilt and committed with the source. The check-dist command above passes.
 - [ ] action.yml valid YAML; `name`/`description`/`branding` present
 - [ ] REST shape matches SPEC (endpoints, headers, response keys)
 - [ ] all versions pinned exact; no floating refs

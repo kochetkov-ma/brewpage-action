@@ -12,7 +12,7 @@ Tag vX.Y.Z → CI builds dist/ + creates Release + auto-moves v1. Marketplace: l
 
 | # | Rule | Why |
 |---|------|-----|
-| 1 | Use unprefixed semver vX.Y.Z | Keeps @v1 clean for Marketplace |
+| 1 | Use repository-wide tags `vX.Y.Z` | Keeps `@v1` as the stable Marketplace ref |
 | 2 | Push vX.Y.Z → CI: build dist/, Release, auto-move v1 | @v1 consumers pick up automatically |
 | 3 | v1 tag always = latest v1.* | Marketplace convention |
 
