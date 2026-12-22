@@ -30456,7 +30456,7 @@ var core = /*#__PURE__*/Object.freeze({
 });
 
 var name = "brewpage-action";
-var version = "1.2.5";
+var version = "1.2.6";
 var pkg = {
 	name: name,
 	version: version};

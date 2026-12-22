@@ -206,7 +206,7 @@ workflows:
       - name: publish
         cubes:
           - name: brewpage
-            action: kochetkov-ma/brewpage-action@v1.2.5
+            action: kochetkov-ma/brewpage-action@v1.2.6
             with:
               path: ./report.html
               owner-token: ${{ secrets.BREWPAGE_OWNER_TOKEN }}
@@ -227,7 +227,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - name: Publish to BrewPage
         id: brewpage
-        uses: brewpage/brewpage-action@v1.2.5
+        uses: brewpage/brewpage-action@v1.2.6
         with:
           path: ./report.html
           namespace: my-project-reports
