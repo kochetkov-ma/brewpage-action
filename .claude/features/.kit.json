@@ -1,0 +1,50 @@
+{
+  "version": "8.1.1",
+  "content_version": "8.1.0",
+  "generated_by": "brewtools:task-board-setup",
+  "last_updated": "2026-12-22",
+  "cap": 30,
+  "archive": "all",
+  "vars": {
+    "repoName": "brewpage-action",
+    "domains": [
+      "ACTION",
+      "CI",
+      "DOCS"
+    ],
+    "lang": "English",
+    "domainAgents": [
+      {
+        "agent": "ts-action-developer",
+        "domains": [
+          "ACTION"
+        ],
+        "specialty": "TypeScript action, tests, bundle and release"
+      },
+      {
+        "agent": "ci-mirrors-maintainer",
+        "domains": [
+          "CI"
+        ],
+        "specialty": "pull request checks and mirrors"
+      },
+      {
+        "agent": "readme-listing-writer",
+        "domains": [
+          "DOCS"
+        ],
+        "specialty": "README, examples and release notes header"
+      }
+    ]
+  },
+  "files": {
+    "features/TRACKER.md": "22c942b34297dc4f1dc1c2c76a6f97898491e5c949d0cdf0287395c67e02dc59",
+    "features/tasks.mjs": "fab6d75249e2042f66f688b4c0be8c4c0ea2e507eba42de65fb5e1a4409335a5",
+    "features/templates/task.md": "ddaecdeb4504827a691938adbd79b713fb4da590199016998ba53be203dea778",
+    "features/templates/spec.md": "0dd491516b32607493d2742479cbb7245ee5ef0319246be796912a6b2ebab0c8",
+    "agents/task-tracker.md": "3cc34080c71ba2852492d1e428ef7f3e77358c1d18cc3b2f66e51df37ff61da6",
+    "skills/task-board/SKILL.md": "7c3b74b0c6da67d0729714ee9df1368256ead660357c01735451977420f3a89a",
+    "skills/task-spec/SKILL.md": "e05274a06ee58893091f45ea8eab473f6b4d9aefd3bc8cb86460578fd9df742f",
+    "rules/tasks.md": "02b153fddd041d2c253eb48c8d00be9a21fe593f75913ea7bebb46c697c198d4"
+  }
+}

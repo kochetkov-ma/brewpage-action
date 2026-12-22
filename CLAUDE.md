@@ -151,3 +151,5 @@ CI (runs on `pull_request` + `workflow_dispatch` only — NO push trigger): `ci.
 
 - BP — <https://brewpage.app>
 - OpenAPI contract (src of truth) — <https://github.com/kochetkov-ma/brewpage-openapi>
+
+After every finished large task run `/memory-sync`.

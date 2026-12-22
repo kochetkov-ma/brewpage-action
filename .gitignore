@@ -11,9 +11,24 @@ Thumbs.db
 # (dist/index.js) is committed so consumers can run the action directly.
 
 # The global ~/.gitignore_global ignores .claude/ everywhere. For THIS project
-# we track the project agents + rules. Re-include the dir, re-ignore its
-# contents, then re-include only agents/ and rules/.
+# we track the project setup. Re-include the dir, re-ignore its contents,
+# then re-include only what is listed here.
 !.claude/
 .claude/*
 !.claude/agents/
 !.claude/rules/
+!.claude/convention/
+!.claude/features/
+!.claude/teams/
+!.claude/settings.json
+!.claude/agent-deadline.json
+!.claude/hooks/
+.claude/hooks/*
+!.claude/hooks/agent-deadline-guard.mjs
+!.claude/hooks/agent-deadline-cleanup.mjs
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/memory-sync/
+!.claude/skills/superreview/
+!.claude/skills/task-board/
+!.claude/skills/task-spec/

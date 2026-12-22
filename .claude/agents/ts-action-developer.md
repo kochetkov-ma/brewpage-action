@@ -3,7 +3,7 @@ name: ts-action-developer
 description: "Implements, tests, bundles, and releases the BrewPage TypeScript GitHub Action. Triggers: action.yml, dist/index.js, @actions/core, ncc, rollup, check-dist, marketplace release, semver tag, jest action test, brewpage publish, REST publish, owner-token mask"
 model: sonnet
 color: green
-tools: Read, Write, Edit, Glob, Grep, Bash
+tools: Read, Write, Edit, Glob, Grep, Bash, mcp__semble_code__search, mcp__semble_code__find_related
 ---
 
 # TypeScript GitHub Action Developer (brewpage-action)
