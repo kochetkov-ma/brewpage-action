@@ -1,13 +1,19 @@
 import { statSync } from 'node:fs'
 
-export type Kind = 'html' | 'markdown' | 'site' | 'file'
+const KINDS = ['html', 'markdown', 'site', 'file'] as const
+export type Kind = (typeof KINDS)[number]
 
-// Resolve the artefact kind. An explicit non-auto value wins; otherwise infer from
-// the path: directories and .zip are sites, .html/.htm are html, .md/.markdown are
-// markdown, everything else is a binary file.
+// Explicit non-auto kind wins (unknown -> Error). Else by path: dir/.zip -> site,
+// .html/.htm -> html, .md/.markdown -> markdown, rest -> file.
 export function detectKind(path: string, explicit: string): Kind {
   if (explicit && explicit !== 'auto') {
-    return explicit as Kind
+    const kind = KINDS.find((known) => known === explicit)
+    if (kind === undefined) {
+      throw new Error(
+        `Invalid kind input "${explicit}": allowed values are ${KINDS.join(', ')}, auto.`
+      )
+    }
+    return kind
   }
 
   const lower = path.toLowerCase()

@@ -28,13 +28,17 @@ const NO_NAMESPACE_UPDATE =
   'Updating needs a namespace, but none was given and the CI environment has no repository slug ' +
   '(GITHUB_REPOSITORY or SOURCECRAFT_REPO_URL): set the namespace input.'
 
-type Mode = 'auto' | 'create' | 'update'
+const MODES = ['auto', 'create', 'update'] as const
+type Mode = (typeof MODES)[number]
 
 function parseMode(raw: string): Mode {
-  if (raw === 'create' || raw === 'update') {
-    return raw
+  const mode = MODES.find((known) => known === raw)
+  if (mode === undefined) {
+    throw new Error(
+      `Invalid mode input "${raw}": allowed values are ${MODES.join(', ')}.`
+    )
   }
-  return 'auto'
+  return mode
 }
 
 function clampTtl(raw: string): number {
@@ -91,6 +95,8 @@ export async function run(): Promise<void> {
     const updateId = optional(core.getInput('update-id'))
     const mode = parseMode(core.getInput('mode') || 'auto')
     const ttl = clampTtl(core.getInput('ttl-days') || '15')
+    // Before minting: an invalid kind or mode must cause no request.
+    const kind: Kind = detectKind(path, core.getInput('kind') || 'auto')
 
     const showTopBarRaw = core.getInput('show-top-bar')
     const showTopBar =
@@ -106,8 +112,6 @@ export async function run(): Promise<void> {
       minted = true
     }
     core.setSecret(ownerToken)
-
-    const kind: Kind = detectKind(path, core.getInput('kind') || 'auto')
 
     const target = await resolveTargetId({
       mode,

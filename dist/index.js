@@ -30752,12 +30752,16 @@ async function putSite(baseUrl, options) {
     return (await response.json());
 }
 
-// Resolve the artefact kind. An explicit non-auto value wins; otherwise infer from
-// the path: directories and .zip are sites, .html/.htm are html, .md/.markdown are
-// markdown, everything else is a binary file.
+const KINDS = ['html', 'markdown', 'site', 'file'];
+// Explicit non-auto kind wins (unknown -> Error). Else by path: dir/.zip -> site,
+// .html/.htm -> html, .md/.markdown -> markdown, rest -> file.
 function detectKind(path, explicit) {
     if (explicit !== 'auto') {
-        return explicit;
+        const kind = KINDS.find((known) => known === explicit);
+        if (kind === undefined) {
+            throw new Error(`Invalid kind input "${explicit}": allowed values are ${KINDS.join(', ')}, auto.`);
+        }
+        return kind;
     }
     const lower = path.toLowerCase();
     if (lower.endsWith('.zip')) {
@@ -30858,11 +30862,13 @@ const MIN_TTL = 1;
 const MAX_TTL = 90;
 const NO_NAMESPACE_UPDATE = 'Updating needs a namespace, but none was given and the CI environment has no repository slug ' +
     '(GITHUB_REPOSITORY or SOURCECRAFT_REPO_URL): set the namespace input.';
+const MODES = ['auto', 'create', 'update'];
 function parseMode(raw) {
-    if (raw === 'create' || raw === 'update') {
-        return raw;
+    const mode = MODES.find((known) => known === raw);
+    if (mode === undefined) {
+        throw new Error(`Invalid mode input "${raw}": allowed values are ${MODES.join(', ')}.`);
     }
-    return 'auto';
+    return mode;
 }
 function clampTtl(raw) {
     const parsed = Number.parseInt(raw, 10);
@@ -30898,6 +30904,8 @@ async function run() {
         const updateId = optional(getInput('update-id'));
         const mode = parseMode(getInput('mode') || 'auto');
         const ttl = clampTtl(getInput('ttl-days') || '15');
+        // Before minting: an invalid kind or mode must cause no request.
+        const kind = detectKind(path, getInput('kind') || 'auto');
         const showTopBarRaw = getInput('show-top-bar');
         const showTopBar = showTopBarRaw === '' ? undefined : showTopBarRaw === 'true';
         // Resolve and mask the owner token the instant it is known, before any
@@ -30910,7 +30918,6 @@ async function run() {
             minted = true;
         }
         setSecret(ownerToken);
-        const kind = detectKind(path, getInput('kind') || 'auto');
         const target = await resolveTargetId({
             mode,
             updateId,
