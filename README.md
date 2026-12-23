@@ -12,7 +12,7 @@ Publish CI artefacts -- HTML reports, markdown, multi-file sites (Playwright rep
 
 ## What it does
 
-A Node 24 TypeScript action that publishes your artefact to [BrewPage](https://brewpage.app) directly over the REST API (no CLI, no extra install). It detects the artefact kind, uploads it, and exposes the live URL, resource id, owner token, namespace, and expiry as step outputs. The owner token is masked in the log via `core.setSecret` before it is ever written or summarised.
+A Node 24 TypeScript action that publishes your artefact to [BrewPage](https://brewpage.app) directly over the REST API (no CLI, no extra install). It detects the artefact kind, uploads it, and exposes the live URL, resource id, owner token, namespace, and expiry as step outputs. The owner token is masked in the log via `core.setSecret` before it is written as a step output; the job summary never shows its value.
 
 ## Inputs
 
@@ -24,7 +24,7 @@ A Node 24 TypeScript action that publishes your artefact to [BrewPage](https://b
 | `password` | no | _(empty)_ | Optional access password; protected resources are hidden from the gallery. NEW browser links stay clean and unlock through `unlock.brewpage.app`; password protection does not select delivery mode. |
 | `ttl-days` | no | `15` | Requested creation TTL in days (1..90), subject to account limits. PUT retains the original expiry; use the returned `expires-at`. |
 | `tags` | no | _(empty)_ | Comma-separated tags used for search and grouping on [brewpage.app](https://brewpage.app). |
-| `owner-token` | no | _(empty)_ | `X-Owner-Token`: one from an earlier run or from your profile. Empty auto-mints a token surfaced in the job summary; persist it as a secret. |
+| `owner-token` | no | _(empty)_ | `X-Owner-Token`: one from an earlier run or from your profile. Empty auto-mints a token and exposes it as the `owner-token` output; persist it as a secret. |
 | `mode` | no | `auto` | Publish operation: `auto`, `create`, or `update`; independent of delivery mode. `auto` auto-republishes -- with a persisted `owner-token` it discovers the matching resource for this namespace+kind via the [brewpage.app](https://brewpage.app) owner gallery and updates it (PUT), or creates one on first run. `create` always creates a new resource; `update` requires an existing resource (`update-id` or a discoverable one) and fails otherwise. |
 | `update-id` | no | _(empty)_ | Id of an existing resource on [brewpage.app](https://brewpage.app). With `owner-token`, explicitly updates that resource (PUT) instead of relying on auto-discovery. Takes precedence over `mode` auto-discovery. |
 | `entry` | no | _(empty)_ | Site entry file override (default `index.html`). |
@@ -77,7 +77,7 @@ Use this for a quick one-off preview. You pass only `path` (and optionally `kind
 
 **Requests made:** `GET /api/owner-token` (mints a fresh token), then a `POST` create (`/api/html`, `/api/sites`, or `/api/files` depending on kind).
 
-**What happens:** the action submits a create request and uses the server-returned resource identity and URL, which may belong to an existing publication. The freshly minted `owner-token` is masked in the job summary and exposed as the `owner-token` output. If you want to keep updating the same URL later, save the token -- see the next scenario.
+**What happens:** the action submits a create request and uses the server-returned resource identity and URL, which may belong to an existing publication. The freshly minted `owner-token` is masked in the log and exposed as the `owner-token` output. If you want to keep updating the same URL later, save the token -- see the next scenario.
 
 ### 2. Generate an owner token once (setup for reuse)
 
