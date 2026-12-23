@@ -571,3 +571,43 @@ describe('run() - brewpage-url override', () => {
     expect(url).toMatch(/^https:\/\/staging\.brewpage\.app/)
   })
 })
+
+// --- enumerated inputs -------------------------------------------------------
+
+describe('run() - enumerated inputs', () => {
+  beforeEach(() => {
+    process.env.GITHUB_REPOSITORY = 'kochetkov-ma/brewpage-action'
+  })
+
+  afterEach(() => {
+    delete process.env.GITHUB_REPOSITORY
+  })
+
+  // GIVEN an input with fixed values holds an unknown one and no owner token
+  // WHEN run() is called
+  // THEN the step fails naming input, value and allowed values, before any request
+
+  it.each([
+    [
+      'kind',
+      'md',
+      'Invalid kind input "md": allowed values are html, markdown, site, file, auto.'
+    ],
+    [
+      'mode',
+      'Create',
+      'Invalid mode input "Create": allowed values are auto, create, update.'
+    ]
+  ])('rejects %s "%s" without a request', async (input, value, message) => {
+    setInputs({ path: 'report.html', [input]: value })
+    const fetchMock = makeFetchMock(MINT_RESPONSE, CREATE_RESPONSE)
+    global.fetch = fetchMock
+
+    await run()
+
+    expect({
+      failed: mockCore.setFailed.mock.calls,
+      requests: fetchMock.mock.calls.length
+    }).toEqual({ failed: [[message]], requests: 0 })
+  })
+})
