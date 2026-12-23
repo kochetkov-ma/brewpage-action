@@ -33,7 +33,7 @@ Backend (Spring/Kotlin), frontend, infra: NOT in any of these REPOs. SPEC is the
 
 `runs.using: node24`, `main: dist/index.js` — single committed bundle (Rollup). No Docker image, no composite bash steps. TS source in `src/`, runtime dep `@actions/core` only; HTTP via native `fetch`/`FormData`/`Blob` (Node 24 undici).
 
-Flow: inputs → mint or reuse OT (`setSecret`) → detect kind + resolve NS → resolve target id (mode + discovery) → create (POST) or update (PUT) → outputs. Write the job summary only when `GITHUB_STEP_SUMMARY` is set. Otherwise log the link and, for a freshly minted OT, a notice without the token.
+Flow: inputs (resolve NS, validate `mode`, detect kind; unknown `kind` | `mode` fails before any request) → mint or reuse OT (`setSecret`) → resolve target id (mode + discovery) → create (POST) or update (PUT) → outputs. Write the job summary only when `GITHUB_STEP_SUMMARY` is set. Otherwise log the link and, for a freshly minted OT, a notice without the token.
 
 ### Inputs (keep in lockstep with `action.yml`)
 
@@ -45,7 +45,7 @@ Flow: inputs → mint or reuse OT (`setSecret`) → detect kind + resolve NS →
 | `password` | no | _(empty)_ | Access password; protected resource hidden from gallery. Independent of NS/delivery mode; NEW browser links use clean trusted unlock. |
 | `ttl-days` | no | `15` | Requested creation TTL (1..90 days), subject to account limits. PUT retains the original expiry. Use `expires-at`. |
 | `tags` | no | _(empty)_ | Comma-separated tags. |
-| `owner-token` | no | _(empty)_ | `X-Owner-Token` from an earlier run or your profile. Empty auto-mints an OT, masked in the job summary when available. Persist the `owner-token` output as a secret. |
+| `owner-token` | no | _(empty)_ | `X-Owner-Token` from an earlier run or your profile. Empty auto-mints an OT; the job summary (without one, the log) shows only a notice, never the value. Persist the `owner-token` output as a secret. |
 | `mode` | no | `auto` | Publish operation, independent of delivery mode: `auto` \| `create` \| `update`. `auto` = discover-by-owner then PUT-else-POST; `create` always POST; `update` requires resolvable existing resource else fails. |
 | `update-id` | no | _(empty)_ | Id of existing resource. With `owner-token` → explicit PUT. Takes precedence over `mode` auto-discovery. |
 | `entry` | no | _(empty)_ | Site entry file override (default `index.html`). |
