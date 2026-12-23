@@ -32,7 +32,7 @@ Node24 action (runs.using: node24, main: dist/index.js) with REST API publish.
 
 | # | Artifact | Bad | Good |
 |---|----------|-----|------|
-| 1 | Workflow uses: | @latest, @v6, @main | @v6.4.0 exact |
+| 1 | Workflow uses: | @latest, @v6, @main | @vX.Y.Z exact |
 | 2 | package.json | ^3.0.0, ~2.1.0 | 3.0.1 exact |
 
 ## Marketplace

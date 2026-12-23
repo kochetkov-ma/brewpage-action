@@ -36,4 +36,4 @@ Direct REST API (POST /api/html, /api/files, /api/sites) via native fetch, no CL
 
 ## Hard Rules
 
-!=external publish lib | !=mask after output | !=skip pair validation | !=remove action.yml metadata
+!=external publish lib | !=mask after output | !=remove action.yml metadata
