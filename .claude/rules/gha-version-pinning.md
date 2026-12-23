@@ -13,17 +13,17 @@ Exact pins everywhere (no @latest, ^, ~). Floating versions break reproducibilit
 
 | # | Artifact | Bad | Good |
 |---|----------|-----|------|
-| 1 | Workflow uses: | @latest, @v6, @main | @v6.4.0 exact |
+| 1 | Workflow uses: | @latest, @v6, @main | @vX.Y.Z exact |
 | 2 | package.json | ^3.0.0, ~2.1.0 | 3.0.1 exact |
 | 3 | Docker FROM | :latest, :edge | :X.Y.Z exact |
 
 ## Current Pins
 
-| Dependency | Version | Location |
-|------------|---------|----------|
-| actions/setup-node | v6.4.0 | .github/workflows/*.yml |
-| actions/checkout | v6.0.3 | .github/workflows/*.yml |
-| @actions/core | 3.0.1 | package.json |
+Source: `.github/workflows/` and `package.json`; keep no copy here. List them (`version` = this package):
+
+```bash
+rg -n 'uses:|": "[~^]?[0-9]+\.[0-9]+\.[0-9]+"' .github/workflows package.json
+```
 
 ## Before Pinning
 

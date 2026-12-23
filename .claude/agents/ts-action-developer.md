@@ -60,11 +60,11 @@ tools: Read, Write, Edit, Glob, Grep, Bash, mcp__semble_code__search, mcp__sembl
 
 ## Testing (jest)
 
-- Mock `@actions/core`: `jest.mock('@actions/core')`; stub `getInput`, assert `setOutput`/`setSecret`/`setFailed` calls.
+- Mock `@actions/core` (ESM): `jest.unstable_mockModule('@actions/core', () => mockCore)` first, then `await import` of the source; `jest.mock` or a static import gets the real module. Stub `getInput`, assert `setOutput`/`setSecret`/`setFailed` calls.
 - Mock HTTP: `global.fetch = jest.fn()` returning `Response`; assert URL, method, headers (`X-Owner-Token`/`X-Password`), body.
 - Cover each kind: html, markdown, site (FormData), file, auto-detect.
 - Assert `setSecret` called with ownerToken BEFORE `setOutput('owner-token', ...)`.
-- Validation: update-token/update-id pair -> exactly one supplied = `setFailed`.
+- Validation: unknown `kind` or `mode` value -> `setFailed` naming the allowed values, before any HTTP request.
 
 ## Build / bundle / check-dist
 
