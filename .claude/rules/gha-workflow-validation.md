@@ -7,8 +7,6 @@ paths:
 
 # CI Checks & Validation
 
-YAML syntax, metadata, lint, test, build, check-dist sync.
-
 ## CI Checks
 
 | # | Check | Command | Pass |
@@ -20,13 +18,13 @@ YAML syntax, metadata, lint, test, build, check-dist sync.
 | 5 | Build | npm run build | dist/index.js created |
 | 6 | check-dist | `git status --porcelain -- dist/` after the rebuild | Empty output, including no new bundle files |
 
-CI and check-dist run on `pull_request` and `workflow_dispatch`. CI can stop after scope selection for PRs that change only `AGENTS.md` and `CLAUDE.md`. A tag push runs `release.yml` without a duplicate CI or check-dist run.
+CI and check-dist run only on `pull_request` and `workflow_dispatch`. Both may stop after checking changed paths for PRs limited to `AGENTS.md`, `CLAUDE.md` or both. Other PRs and manual runs require full CI and bundle verification.
 
 ## Release Checks
 
 | Trigger | Output |
 |---------|--------|
-| Push v* tag | Auto: build + Release + v1 move |
+| Push v* tag | `release.yml` runs `npm ci`, lint, tests, build and the `dist/` drift check before creating the Release and moving `v1`. No separate CI or check-dist run. |
 | After each Release | MKT listing shows the new tag (publish = manual owner step, `gha-marketplace-release.md`) |
 
 ## Smoke Test
@@ -35,4 +33,4 @@ Before release: add workflow_dispatch calling uses: ./ locally. Verify outputs, 
 
 ## Hard Rules
 
-!=skip YAML/metadata/lint/tests | !=commit without check-dist passing | !=bypass CI on release
+Only the guide-only PR exception above permits CI and check-dist to skip validation. Full runs require YAML, metadata, lint, tests and bundle verification. Never commit without a passing check-dist or bypass release CI.

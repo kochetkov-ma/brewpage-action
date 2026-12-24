@@ -7,7 +7,7 @@ paths:
 
 # Version Pinning — Strict Semver
 
-Exact pins everywhere (no @latest, ^, ~). Floating versions break reproducibility.
+Pin versions exactly in this repository for reproducibility. Consumers may use this action's published `@v1` tag.
 
 ## Rules
 
@@ -42,7 +42,7 @@ rg -n 'uses:|": "[~^]?[0-9]+\.[0-9]+\.[0-9]+"' .github/workflows package.json
 ## When Bumping
 
 1. Check registry
-2. Update package.json + workflows together
+2. Update all references to the bumped dependency together wherever used in `package.json` or workflows
 3. Test if breaking
 4. Record reason in commit message
 
