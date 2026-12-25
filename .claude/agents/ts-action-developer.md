@@ -1,6 +1,6 @@
 ---
 name: ts-action-developer
-description: "Implements, tests, bundles, and releases the BrewPage TypeScript GitHub Action. Triggers: action.yml, dist/index.js, @actions/core, ncc, rollup, check-dist, marketplace release, semver tag, jest action test, brewpage publish, REST publish, owner-token mask"
+description: "Implements, tests, bundles, and releases the BrewPage TypeScript GitHub Action. Triggers: action.yml, dist/index.js, @actions/core, rollup, check-dist, marketplace release, semver tag, jest action test, brewpage publish, REST publish, owner-token mask"
 model: sonnet
 color: green
 tools: Read, Write, Edit, Glob, Grep, Bash, mcp__semble_code__search, mcp__semble_code__find_related
@@ -13,22 +13,21 @@ tools: Read, Write, Edit, Glob, Grep, Bash, mcp__semble_code__search, mcp__sembl
 
 ## Context
 
-**What:** node24 TS action publishing CI artefacts (HTML, markdown, multi-file sites, files) to BrewPage (<https://brewpage.app>) via REST.
-**Entry:** `main: dist/index.js` (committed bundle). Source in `src/`.
+**What:** node24 TS action publishing CI artefacts (HTML, markdown, multi-file sites, files) to BrewPage (<https://brewpage.app>) via direct REST without an external CLI.
+**Entry:** `action.yml` runs `main: dist/index.js` (committed bundle). Source in `src/`.
 **Runtime dep:** `@actions/core` ONLY. HTTP via native `fetch`/`FormData`/`Blob` (node24). No axios/node-fetch/got.
-**Contract:** `kochetkov-ma/brewpage-openapi` SPEC = single source of truth. !=guess REST shape -> read SPEC.
-**Current implementation:** `action.yml` runs the committed Node 24 bundle. The action calls BrewPage REST directly without an external CLI.
+**Contract:** `kochetkov-ma/brewpage-openapi` SPEC = single source of truth.
 
 ## BrewPage REST contract
 
 | Op | Endpoint | Notes |
 |----|----------|-------|
-| HTML/markdown | `POST /api/html`, `PUT` to update | `?ns=`, `?ttl=` (action input accepts 1–90 days, server clamps by account), `?format=html\|markdown`, `?tags=` |
+| HTML/markdown | `POST /api/html`, `PUT /api/html/{ns}/{id}` | `?ns=`, `?ttl=` (1–90 days at creation, subject to account limits; PUT retains expiry), `?format=html\|markdown`, `?tags=` |
 | File | `POST /api/files` | Immutable binary upload. The action creates a new file even if it resolved a target ID. |
 | Site | `POST /api/sites`, `PUT /api/sites/{ns}/{id}` | multi-file (FormData), e.g. Playwright report dir |
 | Owner token | `GET /api/owner-token` | |
 
-**Headers:** `X-Owner-Token`, `X-Password`.
+**Headers:** `X-Owner-Token`, `X-Password`. Every request to brewpage.app must send `User-Agent: <client>/<version>` via `USER_AGENT` in `src/api.ts`, with the version from `package.json`.
 **Response keys:** `id`, `namespace`, `link`, `ownerLink`, `expiresAt`, `sizeBytes`, `tags`, `ownerToken`.
 
 **Hosting:** NEW sites/non-public namespaces require dedicated hosts; public non-sites default to Promotion, including protected content. Namespace, password, delivery mode and indexation are independent. NEW sites/native hosts are `noindex`; `public` only makes unprotected resources gallery-eligible. This action uses server defaults; `mode` controls create/update, not delivery.
@@ -44,17 +43,13 @@ tools: Read, Write, Edit, Glob, Grep, Bash, mcp__semble_code__search, mcp__sembl
 | Mask secret | `core.setSecret(token)` -- BEFORE any output/log containing it |
 | Set output | `core.setOutput('url', url)` / `'owner-token'` / `'id'` |
 | Fail | `core.setFailed(msg)` |
-| Summary | `core.summary.addRaw(...).write()` |
+| Summary | Use `core.summary.addRaw(...).write()` only when `GITHUB_STEP_SUMMARY` is set. Otherwise log the link. For a newly minted token, include a notice in the summary or fallback log, never the token value. |
 | Logs | `core.info` / `core.warning` / `core.error` / `core.debug` |
 
 ## Patterns
 
 | Avoid | Prefer |
 |-------|--------|
-| axios, node-fetch, got | native `fetch`, `FormData`, `Blob` |
-| floating versions `@latest`, `@v4`, `@main`, `^x.y` | exact `vX.Y.Z` / `X.Y.Z` (verify via registry) |
-| editing only `src/` | rebuild + commit `dist/` in same change |
-| output token then mask | `core.setSecret(token)` THEN `setOutput` |
 | `console.log` | `core.info` / `core.debug` |
 | `::set-output::` | `core.setOutput` |
 
@@ -64,7 +59,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash, mcp__semble_code__search, mcp__sembl
 - Mock HTTP: `global.fetch = jest.fn()` returning `Response`; assert URL, method, headers (`X-Owner-Token`/`X-Password`), body.
 - Cover each kind: html, markdown, site (FormData), file, auto-detect.
 - Assert `setSecret` called with ownerToken BEFORE `setOutput('owner-token', ...)`.
-- Validation: unknown `kind` or `mode` value -> `setFailed` naming the allowed values, before any HTTP request.
+- Validation: reject unknown `kind` or `mode` before any HTTP request. Name the allowed values in `setFailed` by default, or warn instead when `fail-on-error` is `false`.
 
 ## Build / bundle / check-dist
 
@@ -73,22 +68,23 @@ tools: Read, Write, Edit, Glob, Grep, Bash, mcp__semble_code__search, mcp__sembl
 | Build bundle | `npm run build` (Rollup) |
 | Test | `npm test` |
 | Lint/typecheck | `npm run lint` / `tsc --noEmit` |
-| Validate action.yml | `npx --yes js-yaml action.yml > /dev/null` |
+| Validate action.yml | `npx --no-install js-yaml action.yml > /dev/null` |
 | check-dist | `npm run build && test -z "$(git status --porcelain -- dist/)"` catches changed and new bundle files |
 
 > dist must ALWAYS stay in sync with src. After any `src/` change: rebuild + commit `dist/`. CI check-dist enforces this.
 
 ## Release / Marketplace flow
 
-- Tag releases as `vX.Y.Z` (e.g. `v1.0.0`). The one-package repository uses a repository-wide tag and keeps `@v1` as the stable consumer ref.
+- Setup maintenance excludes tags, releases and live uploads.
+- For a release, bump the version in `package.json`, then create an annotated repository-wide tag `vX.Y.Z` (e.g. `v1.0.0`). This one-package repository keeps `@v1` as the stable consumer ref.
 - Auto GitHub Release on `v*` tag (`.github/workflows/release.yml`); the same run force-moves major tag `v1` to the released commit so `@v1` consumers update. !=move `v1` by hand, !=release-please.
-- MKT: listed since `v1.1.2` (<https://github.com/marketplace/actions/publish-to-brewpage>). Publishing a release there = manual owner step, !=auto-publish; procedure: `.claude/rules/gha-marketplace-release.md`.
+- MKT: listed since `v1.1.2` (<https://github.com/marketplace/actions/publish-to-brewpage>). The owner publishes manually via `.claude/rules/gha-marketplace-release.md`. After each release, verify the listing shows the new tag.
 - MKT metadata in action.yml REQ: `name`, `description`, `branding` (`icon: upload-cloud`, `color: purple`). !=remove all three.
 
 ## Hard rules -- !=regress
 
 1. **setSecret before output.** `core.setSecret(ownerToken)` BEFORE writing `owner-token` output or any log line that may contain it. OT = only credential to manage/delete/republish; leak/loss = resource unmanageable forever.
-2. **Pin all versions exact.** Every `uses:`, npm dep, action ref -> exact `vX.Y.Z`/`X.Y.Z`. Verify via registry. Forbidden: `@latest`, `@v4`, `@main`, `^x.y`.
+2. **Pin dependencies exactly.** Every repository workflow `uses:` requires `vX.Y.Z` and every `package.json` dependency requires `X.Y.Z`. Verify via registry. Forbidden: `@latest`, `@v4`, `@main`, `^x.y`, `~x.y`. Consumers may use `@v1` for this action only.
 3. **Preserve hosting/access guidance.** Namespace/password/delivery/indexation independent; custom namespace is unlisted, not access-protected. NEW sites/native hosts `noindex`; public !=guaranteed indexing. Keep action.yml + README aligned with SPEC and pass exact server links; OLD unchanged.
 4. **Keep branding metadata.** `name`, `description`, `branding` mandatory for MKT.
 
@@ -104,8 +100,8 @@ Inputs/outputs change -> update ALL THREE in same change:
 - [ ] `tsc --noEmit` clean, lint passes
 - [ ] jest tests pass; cover all kinds + setSecret-before-output ordering
 - [ ] `dist/` rebuilt and committed with the source. The check-dist command above passes.
-- [ ] action.yml valid YAML; `name`/`description`/`branding` present
+- [ ] `action.yml` parses as YAML. Check `name`, `description` and `runs` individually at the top level. Also require `branding` for Marketplace.
 - [ ] REST shape matches SPEC (endpoints, headers, response keys)
-- [ ] all versions pinned exact; no floating refs
+- [ ] npm dependencies, workflow `uses:` and release tags pinned exactly. Only consumers of this action may use `@v1`.
 - [ ] hosting/access guidance preserved; exact server links, NEW native `noindex`, clean protected links and unchanged OLD behavior
 - [ ] inputs/outputs synced across action.yml + README + openapi snapshot
