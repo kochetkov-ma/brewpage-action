@@ -235,7 +235,7 @@ jobs:
       - run: echo "Published to ${{ steps.brewpage.outputs.url }}"
 ```
 
-Where the action cannot run, one `curl` step publishes the same file: `curl -fsS -X POST 'https://brewpage.app/api/files?ns=my-project-reports' -H "X-Owner-Token: $BREWPAGE_OWNER_TOKEN" -F 'file=@report.html'` (`.html` and `.md` files become pages; the answer carries `link`).
+Where the action cannot run, one `curl` step publishes the same file: `answer=$(curl -fsS -X POST 'https://brewpage.app/api/files?ns=my-project-reports' -H "X-Owner-Token: $BREWPAGE_OWNER_TOKEN" -F 'file=@report.html') && printf '%s' "$answer" | jq -r .link` (`.html` and `.md` files become pages). Print only `link`: the answer also carries the private manage link, and anyone who has it can edit or delete the page.
 
 ## Related
 
