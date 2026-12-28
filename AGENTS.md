@@ -1,3 +1,8 @@
+---
+last_updated: "2026-12-15"
+update_every: 10d
+---
+
 # BrewPage GitHub Action
 
 Read [CLAUDE.md](CLAUDE.md) for the shared implementation and release rules. Work on the Action, not the hosted service.

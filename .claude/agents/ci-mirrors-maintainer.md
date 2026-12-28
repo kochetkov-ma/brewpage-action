@@ -1,5 +1,6 @@
 ---
 name: ci-mirrors-maintainer
+update_every: 10d
 description: "Maintains the pull request checks, their guide-only shortcut and the GitFlic, SourceCraft and GitVerse mirrors. Triggers: PR check fails, CI skipped steps, guide-only, mirror out of date, mirror host key, add a mirror."
 model: inherit
 maxTurns: 120

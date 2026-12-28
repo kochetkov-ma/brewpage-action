@@ -1,5 +1,6 @@
 ---
 name: readme-listing-writer
+update_every: 10d
 description: "Writes the README, its usage examples and the release notes header, and proposes input and listing descriptions. Triggers: README, usage example, input docs wording, release notes header, listing text, public or unlisted wording."
 model: inherit
 maxTurns: 80

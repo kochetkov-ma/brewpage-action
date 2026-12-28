@@ -4,6 +4,8 @@ paths:
   - "action.yml"
   - ".github/workflows/*.yml"
   - "package.json"
+last_updated: "2026-12-24"
+update_every: 7d
 ---
 
 # TypeScript Action Best Practices

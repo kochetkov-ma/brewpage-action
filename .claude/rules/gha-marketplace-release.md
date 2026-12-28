@@ -2,6 +2,8 @@
 paths:
   - "action.yml"
   - ".github/workflows/release.yml"
+last_updated: "2026-12-24"
+update_every: 7d
 ---
 
 # Marketplace Release — Automated

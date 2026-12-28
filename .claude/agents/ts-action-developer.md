@@ -1,5 +1,7 @@
 ---
 name: ts-action-developer
+last_updated: "2026-12-25"
+update_every: 10d
 description: "Implements, tests, bundles, and releases the BrewPage TypeScript GitHub Action. Triggers: action.yml, dist/index.js, @actions/core, rollup, check-dist, marketplace release, semver tag, jest action test, brewpage publish, REST publish, owner-token mask"
 model: sonnet
 color: green
