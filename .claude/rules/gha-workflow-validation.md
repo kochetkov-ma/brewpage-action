@@ -3,6 +3,8 @@ paths:
   - "action.yml"
   - ".github/workflows/*.yml"
   - "src/**/*.ts"
+last_updated: "2026-12-24"
+update_every: 7d
 ---
 
 # CI Checks & Validation

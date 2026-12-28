@@ -2,6 +2,8 @@
 paths:
   - "action.yml"
   - ".github/workflows/*.yml"
+last_updated: "2026-12-24"
+update_every: 7d
 ---
 
 # REST Publish Best Practices

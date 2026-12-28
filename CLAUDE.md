@@ -1,3 +1,8 @@
+---
+last_updated: "2026-12-23"
+update_every: 10d
+---
+
 [DICT: ACT=GitHub Action, BP=BrewPage, MKT=GitHub Marketplace, NS=namespace, OT=owner-token, REL=release, REPO=repository, SPEC=openapi/openapi.yaml in brewpage-openapi, WF=workflow]
 
 # CLAUDE.md — brewpage-action
@@ -148,3 +153,5 @@ git tag -a vX.Y.Z -m "..." && git push origin main && git push origin vX.Y.Z
 `ci.yml` and `check-dist.yml` run only on `pull_request` and `workflow_dispatch`, never on push. For PRs changing only `AGENTS.md` and/or `CLAUDE.md`, both can stop after checking changed paths. Other PRs and manual runs execute full CI (npm ci + lint + test + build + js-yaml validation) and bundle verification (rebuild + dist/ drift guard). A `v*` tag push triggers `release.yml` without duplicate CI or bundle verification runs. See §5 for release and manual MKT publication steps.
 
 After every finished large task run `/memory-sync`.
+
+Before you create or edit an agent, skill, rule, another instruction file or a file with `update_every`, read `.claude/freshness.md` once per session and follow it.
